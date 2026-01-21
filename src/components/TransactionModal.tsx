@@ -10,9 +10,10 @@ interface TransactionModalProps {
     isOpen: boolean;
     onClose: () => void;
     transaction?: Transaction;
+    initialType?: 'expense' | 'income';
 }
 
-const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, transaction }) => {
+const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, transaction, initialType }) => {
     const { categories, settings, addTransaction, updateTransaction } = useApp();
     const [type, setType] = useState<'expense' | 'income'>('expense');
     const [amount, setAmount] = useState('');
@@ -41,8 +42,11 @@ const TransactionModal: React.FC<TransactionModalProps> = ({ isOpen, onClose, tr
             }
         } else {
             resetForm();
+            if (initialType) {
+                setType(initialType);
+            }
         }
-    }, [transaction, isOpen]);
+    }, [transaction, isOpen, initialType]);
 
     const resetForm = () => {
         setType('expense');

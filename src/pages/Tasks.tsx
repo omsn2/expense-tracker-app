@@ -1,25 +1,16 @@
 import { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
-import { Plus, CheckCircle2, Circle, Clock, AlertCircle, Edit2, Trash2, Calendar } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, AlertCircle, Trash2, Calendar, Edit2 } from 'lucide-react';
 import { type Task } from '../db/database';
 import { formatDate } from '../utils/helpers';
 import ConfirmDialog from '../components/ConfirmDialog';
 import './Tasks.css';
 
-const Tasks: React.FC = () => {
-    const { tasks, addTask, updateTask, deleteTask, toggleTaskStatus } = useApp();
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingTask, setEditingTask] = useState<Task | null>(null);
+const Tasks: React.FC<{ onEdit: (id: number) => void }> = ({ onEdit }) => {
+    const { tasks, deleteTask, toggleTaskStatus } = useApp();
     const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'completed'>('all');
     const [filterPriority, setFilterPriority] = useState<'all' | 'high' | 'medium' | 'low'>('all');
     const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; taskId: number | null }>({ isOpen: false, taskId: null });
-
-    // Form state
-    const [title, setTitle] = useState('');
-    const [description, setDescription] = useState('');
-    const [category, setCategory] = useState<Task['category']>('personal');
-    const [priority, setPriority] = useState<Task['priority']>('medium');
-    const [dueDate, setDueDate] = useState('');
 
     const categories = [
         { value: 'work', label: 'Work', icon: '💼', color: '#3b82f6' },
@@ -48,53 +39,6 @@ const Tasks: React.FC = () => {
     // Group tasks
     const pendingTasks = filteredTasks.filter(t => t.status !== 'completed');
     const completedTasks = filteredTasks.filter(t => t.status === 'completed');
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!title.trim()) return;
-
-        const taskData = {
-            title: title.trim(),
-            description: description.trim(),
-            category,
-            priority,
-            status: 'pending' as const,
-            dueDate: dueDate ? new Date(dueDate) : undefined,
-            tags: [],
-        };
-
-        try {
-            if (editingTask?.id) {
-                await updateTask(editingTask.id, taskData);
-            } else {
-                await addTask(taskData);
-            }
-            resetForm();
-        } catch (error) {
-            console.error('Failed to save task:', error);
-            alert(error instanceof Error ? error.message : 'Failed to save task');
-        }
-    };
-
-    const resetForm = () => {
-        setTitle('');
-        setDescription('');
-        setCategory('personal');
-        setPriority('medium');
-        setDueDate('');
-        setEditingTask(null);
-        setIsFormOpen(false);
-    };
-
-    const handleEdit = (task: Task) => {
-        setEditingTask(task);
-        setTitle(task.title);
-        setDescription(task.description);
-        setCategory(task.category);
-        setPriority(task.priority);
-        setDueDate(task.dueDate ? new Date(task.dueDate).toISOString().split('T')[0] : '');
-        setIsFormOpen(true);
-    };
 
     const handleDelete = (id: number) => {
         setDeleteConfirm({ isOpen: true, taskId: id });
@@ -144,10 +88,6 @@ const Tasks: React.FC = () => {
                     <h1 className="gradient-text">Tasks</h1>
                     <p className="text-secondary">Manage your daily tasks</p>
                 </div>
-                <button className="btn btn-primary btn-sm" onClick={() => setIsFormOpen(true)}>
-                    <Plus size={18} />
-                    Add Task
-                </button>
             </header>
 
             {/* Stats Cards */}
@@ -222,97 +162,6 @@ const Tasks: React.FC = () => {
                 </div>
             </div>
 
-            {/* Task Form */}
-            {isFormOpen && (
-                <div className="task-form-card card">
-                    <h3>{editingTask ? 'Edit Task' : 'Create Task'}</h3>
-                    <form onSubmit={handleSubmit} className="task-form">
-                        <div className="form-group">
-                            <label htmlFor="title">Task Title *</label>
-                            <input
-                                id="title"
-                                type="text"
-                                className="input"
-                                value={title}
-                                onChange={(e) => setTitle(e.target.value)}
-                                placeholder="e.g., Buy groceries"
-                                required
-                            />
-                        </div>
-
-                        <div className="form-group">
-                            <label htmlFor="description">Description</label>
-                            <textarea
-                                id="description"
-                                className="textarea"
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                placeholder="Add details about this task..."
-                                rows={3}
-                            />
-                        </div>
-
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Category</label>
-                                <div className="category-grid">
-                                    {categories.map((cat) => (
-                                        <button
-                                            key={cat.value}
-                                            type="button"
-                                            className={`category-btn ${category === cat.value ? 'active' : ''}`}
-                                            onClick={() => setCategory(cat.value as Task['category'])}
-                                            style={{ '--category-color': cat.color } as React.CSSProperties}
-                                        >
-                                            <span className="category-icon">{cat.icon}</span>
-                                            <span className="category-label">{cat.label}</span>
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="form-row">
-                            <div className="form-group">
-                                <label>Priority</label>
-                                <div className="priority-buttons">
-                                    {priorities.map((pri) => (
-                                        <button
-                                            key={pri.value}
-                                            type="button"
-                                            className={`priority-btn ${priority === pri.value ? 'active' : ''}`}
-                                            onClick={() => setPriority(pri.value as Task['priority'])}
-                                            style={{ '--priority-color': pri.color } as React.CSSProperties}
-                                        >
-                                            {pri.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="form-group">
-                                <label htmlFor="dueDate">Due Date</label>
-                                <input
-                                    id="dueDate"
-                                    type="date"
-                                    className="input"
-                                    value={dueDate}
-                                    onChange={(e) => setDueDate(e.target.value)}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="form-actions">
-                            <button type="button" className="btn btn-secondary" onClick={resetForm}>
-                                Cancel
-                            </button>
-                            <button type="submit" className="btn btn-primary">
-                                {editingTask ? 'Update Task' : 'Create Task'}
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            )}
 
             {/* Task List */}
             <div className="tasks-list">
@@ -347,9 +196,6 @@ const Tasks: React.FC = () => {
                                                 <div className="task-header">
                                                     <h4>{task.title}</h4>
                                                     <div className="task-actions">
-                                                        <button className="btn-icon" onClick={() => handleEdit(task)}>
-                                                            <Edit2 size={16} />
-                                                        </button>
                                                         <button className="btn-icon" onClick={() => handleDelete(task.id!)}>
                                                             <Trash2 size={16} />
                                                         </button>
@@ -399,7 +245,10 @@ const Tasks: React.FC = () => {
                                                 <div className="task-header">
                                                     <h4>{task.title}</h4>
                                                     <div className="task-actions">
-                                                        <button className="btn-icon" onClick={() => handleDelete(task.id!)}>
+                                                        <button className="btn-icon" onClick={() => onEdit(task.id!)} aria-label="Edit">
+                                                            <Edit2 size={16} />
+                                                        </button>
+                                                        <button className="btn-icon" onClick={() => handleDelete(task.id!)} aria-label="Delete">
                                                             <Trash2 size={16} />
                                                         </button>
                                                     </div>

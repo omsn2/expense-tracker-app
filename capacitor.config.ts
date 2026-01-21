@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.personallifemanager.app',
-  appName: 'Personal Life Manager',
+  appId: 'com.finflow.app',
+  appName: 'FinFlow',
   webDir: 'dist'
 };
 

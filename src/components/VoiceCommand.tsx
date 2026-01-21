@@ -1,27 +1,33 @@
 import { useState, useEffect, useRef } from 'react';
-import { Mic, MicOff, Loader, CheckCircle, XCircle, Keyboard } from 'lucide-react';
+import { Mic, MicOff, Loader, CheckCircle, XCircle, Keyboard, Sparkles, Crown } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { parseIntelligentCommand } from '../utils/nlpParser';
+import { premiumManager } from '../utils/premiumManager';
 import './VoiceCommand.css';
 
 interface VoiceCommandProps {
     isOpen: boolean;
     onClose: () => void;
+    onShowPremium?: () => void;
 }
 
 interface ParsedCommand {
-    type: 'task' | 'expense' | 'income' | 'diary' | 'budget' | 'unknown';
+    type: 'task' | 'expense' | 'income' | 'diary' | 'budget' | 'plan' | 'unknown';
     data: any;
     confidence: number;
+    entities?: any;
 }
 
-const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
-    const { addTask, addTransaction, addDiaryEntry, addBudget, categories } = useApp();
+const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose, onShowPremium }) => {
+    const { addTask, addTransaction, addDiaryEntry, addBudget, addPlan, categories } = useApp();
     const [isListening, setIsListening] = useState(false);
     const [transcript, setTranscript] = useState('');
     const [manualInput, setManualInput] = useState('');
     const [inputMode, setInputMode] = useState<'voice' | 'text'>('voice');
     const [status, setStatus] = useState<'idle' | 'listening' | 'processing' | 'success' | 'error'>('idle');
     const [message, setMessage] = useState('');
+    const [remainingCommands, setRemainingCommands] = useState(premiumManager.getRemainingVoiceCommands());
+    const isPremium = premiumManager.isPremium();
     const recognitionRef = useRef<any>(null);
 
     const transcriptRef = useRef('');
@@ -133,207 +139,23 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
     };
 
     const parseCommand = (text: string): ParsedCommand => {
-        const lowerText = text.toLowerCase();
-
-        // Task patterns
-        if (lowerText.includes('task') || lowerText.includes('todo') || lowerText.includes('to do')) {
-            return parseTaskCommand(text);
-        }
-
-        // Expense patterns
-        if (lowerText.includes('spent') || lowerText.includes('paid') || lowerText.includes('expense')) {
-            return parseExpenseCommand(text);
-        }
-
-        // Income patterns
-        if (lowerText.includes('received') || lowerText.includes('earned') || lowerText.includes('income') || lowerText.includes('salary')) {
-            return parseIncomeCommand(text);
-        }
-
-        // Diary patterns
-        if (lowerText.includes('feel') || lowerText.includes('diary') || lowerText.includes('journal') || lowerText.includes('today was')) {
-            return parseDiaryCommand(text);
-        }
-
-        // Budget patterns
-        if (lowerText.includes('budget') || lowerText.includes('set budget')) {
-            return parseBudgetCommand(text);
-        }
-
-        return { type: 'unknown', data: null, confidence: 0 };
-    };
-
-    const parseTaskCommand = (text: string): ParsedCommand => {
-        const lowerText = text.toLowerCase();
-
-        // Extract task description
-        let description = text;
-        const taskMatch = text.match(/task is to (.+?)(?:\s+with|\s+deadline|\s+priority|$)/i);
-        if (taskMatch) {
-            description = taskMatch[1].trim();
-        }
-
-        // Extract priority
-        let priority: 'low' | 'medium' | 'high' = 'medium';
-        if (lowerText.includes('high priority') || lowerText.includes('urgent')) {
-            priority = 'high';
-        } else if (lowerText.includes('low priority')) {
-            priority = 'low';
-        }
-
-        // Extract deadline
-        let dueDate: Date | undefined;
-        const today = new Date();
-        if (lowerText.includes('today')) {
-            dueDate = today;
-        } else if (lowerText.includes('tomorrow')) {
-            dueDate = new Date(today.setDate(today.getDate() + 1));
-        } else if (lowerText.includes('next week')) {
-            dueDate = new Date(today.setDate(today.getDate() + 7));
-        }
-
-        return {
-            type: 'task',
-            data: {
-                title: description,
-                description: '',
-                priority,
-                status: 'todo' as const,
-                dueDate,
-                category: 'work',
-            },
-            confidence: 0.9,
-        };
-    };
-
-    const parseExpenseCommand = (text: string): ParsedCommand => {
-        // Extract amount
-        const amountMatch = text.match(/(\d+)\s*(?:rupees|rs|dollars|\$)/i);
-        const amount = amountMatch ? parseFloat(amountMatch[1]) : 0;
-
-        // Extract category
-        let category = 'Other';
-        const lowerText = text.toLowerCase();
-        if (lowerText.includes('food') || lowerText.includes('lunch') || lowerText.includes('dinner')) {
-            category = 'Food';
-        } else if (lowerText.includes('transport') || lowerText.includes('uber') || lowerText.includes('taxi')) {
-            category = 'Transportation';
-        } else if (lowerText.includes('shopping') || lowerText.includes('clothes')) {
-            category = 'Shopping';
-        } else if (lowerText.includes('entertainment') || lowerText.includes('movie')) {
-            category = 'Entertainment';
-        }
-
-        // Find category ID
-        const categoryObj = categories.find(c => c.name === category && c.type === 'expense');
-        const expenseCategory = categoryObj || categories.find(c => c.type === 'expense');
-
-        return {
-            type: 'expense',
-            data: {
-                type: 'expense' as const,
-                amount,
-                categoryId: expenseCategory?.id || 1,
-                accountId: 1, // Default account
-                description: text,
-                date: new Date(),
-                currency: 'INR',
-            },
-            confidence: amount > 0 ? 0.9 : 0.5,
-        };
-    };
-
-    const parseIncomeCommand = (text: string): ParsedCommand => {
-        const amountMatch = text.match(/(\d+)\s*(?:rupees|rs|dollars|\$)/i);
-        const amount = amountMatch ? parseFloat(amountMatch[1]) : 0;
-
-        let category = 'Salary';
-        const lowerText = text.toLowerCase();
-        if (lowerText.includes('freelance') || lowerText.includes('project')) {
-            category = 'Freelance';
-        } else if (lowerText.includes('investment') || lowerText.includes('dividend')) {
-            category = 'Investments';
-        }
-
-        const categoryObj = categories.find(c => c.name === category && c.type === 'income');
-        const incomeCategory = categoryObj || categories.find(c => c.type === 'income');
-
-        return {
-            type: 'income',
-            data: {
-                type: 'income' as const,
-                amount,
-                categoryId: incomeCategory?.id || 1,
-                accountId: 1, // Default account
-                description: text,
-                date: new Date(),
-                currency: 'INR',
-            },
-            confidence: amount > 0 ? 0.9 : 0.5,
-        };
-    };
-
-    const parseDiaryCommand = (text: string): ParsedCommand => {
-        const lowerText = text.toLowerCase();
-
-        // Detect mood
-        let mood: 'great' | 'good' | 'okay' | 'bad' | 'terrible' = 'okay';
-        if (lowerText.includes('great') || lowerText.includes('amazing') || lowerText.includes('wonderful') || lowerText.includes('excellent')) {
-            mood = 'great';
-        } else if (lowerText.includes('good') || lowerText.includes('happy') || lowerText.includes('nice')) {
-            mood = 'good';
-        } else if (lowerText.includes('bad') || lowerText.includes('sad') || lowerText.includes('difficult')) {
-            mood = 'bad';
-        } else if (lowerText.includes('terrible') || lowerText.includes('awful') || lowerText.includes('horrible')) {
-            mood = 'terrible';
-        }
-
-        // Generate title from first few words
-        const words = text.split(' ').slice(0, 5).join(' ');
-        const title = words.length > 30 ? words.substring(0, 30) + '...' : words;
-
-        return {
-            type: 'diary',
-            data: {
-                title,
-                content: text,
-                mood,
-                date: new Date(),
-                tags: [],
-            },
-            confidence: 0.8,
-        };
-    };
-
-    const parseBudgetCommand = (text: string): ParsedCommand => {
-        const amountMatch = text.match(/(\d+)\s*(?:rupees|rs|dollars|\$)/i);
-        const amount = amountMatch ? parseFloat(amountMatch[1]) : 0;
-
-        let category = 'Other';
-        const lowerText = text.toLowerCase();
-        if (lowerText.includes('food') || lowerText.includes('groceries')) {
-            category = 'Food';
-        } else if (lowerText.includes('transport')) {
-            category = 'Transportation';
-        } else if (lowerText.includes('entertainment')) {
-            category = 'Entertainment';
-        }
-
-        const categoryObj = categories.find(c => c.name === category);
-
-        return {
-            type: 'budget',
-            data: {
-                categoryId: categoryObj?.id || categories[0]?.id,
-                amount,
-                period: 'monthly' as const,
-                startDate: new Date(),
-            },
-            confidence: amount > 0 ? 0.8 : 0.4,
-        };
+        // Use the intelligent NLP parser
+        return parseIntelligentCommand(text, categories);
     };
 
     const processCommand = async (text: string) => {
+        // Check if user can use voice commands
+        if (!premiumManager.canUseVoiceCommand()) {
+            setStatus('error');
+            setMessage('⚠️ Daily limit reached! Upgrade to Premium for unlimited voice commands.');
+            if (onShowPremium) {
+                setTimeout(() => {
+                    onShowPremium();
+                }, 2000);
+            }
+            return;
+        }
+
         setStatus('processing');
         setMessage('Processing command...');
 
@@ -356,19 +178,22 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
                 case 'expense':
                     await addTransaction(parsed.data);
                     setStatus('success');
-                    setMessage(`✅ Expense of ₹${parsed.data.amount} recorded!`);
+                    const expenseCategory = parsed.entities?.category ? ` (${parsed.entities.category})` : '';
+                    setMessage(`✅ Expense of ₹${parsed.data.amount}${expenseCategory} recorded!`);
                     break;
 
                 case 'income':
                     await addTransaction(parsed.data);
                     setStatus('success');
-                    setMessage(`✅ Income of ₹${parsed.data.amount} recorded!`);
+                    const incomeCategory = parsed.entities?.category ? ` (${parsed.entities.category})` : '';
+                    setMessage(`✅ Income of ₹${parsed.data.amount}${incomeCategory} recorded!`);
                     break;
 
                 case 'diary':
                     await addDiaryEntry(parsed.data);
                     setStatus('success');
-                    setMessage('✅ Diary entry saved!');
+                    const moodEmoji = parsed.entities?.mood === 'great' ? '😊' : parsed.entities?.mood === 'good' ? '🙂' : parsed.entities?.mood === 'bad' ? '😔' : parsed.entities?.mood === 'terrible' ? '😢' : '😐';
+                    setMessage(`✅ Diary entry saved! ${moodEmoji}`);
                     break;
 
                 case 'budget':
@@ -376,7 +201,17 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
                     setStatus('success');
                     setMessage(`✅ Budget of ₹${parsed.data.amount} set!`);
                     break;
+
+                case 'plan':
+                    await addPlan(parsed.data);
+                    setStatus('success');
+                    setMessage('✅ Plan created successfully!');
+                    break;
             }
+
+            // Increment usage counter and update state
+            premiumManager.incrementVoiceCommandUsage();
+            setRemainingCommands(premiumManager.getRemainingVoiceCommands());
 
             setTimeout(() => {
                 onClose();
@@ -407,7 +242,7 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
             <div className="voice-backdrop" onClick={onClose} />
             <div className="voice-modal">
                 <div className="voice-header">
-                    <h2>⚡ Quick Add</h2>
+                    <h2><Sparkles size={20} style={{ display: 'inline', marginRight: '8px', color: '#fbbf24' }} />AI Quick Add</h2>
                     <button className="voice-close" onClick={onClose}>×</button>
                 </div>
 
@@ -429,6 +264,36 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
                             Text
                         </button>
                     </div>
+
+                    {/* Usage Indicator */}
+                    {!isPremium && remainingCommands >= 0 && (
+                        <div className="usage-indicator">
+                            <div className="usage-bar">
+                                <div
+                                    className="usage-fill"
+                                    style={{ width: `${(remainingCommands / 10) * 100}%` }}
+                                />
+                            </div>
+                            <p className="usage-text">
+                                {remainingCommands} of 10 voice commands remaining today
+                                {remainingCommands === 0 && (
+                                    <button
+                                        className="upgrade-link"
+                                        onClick={onShowPremium}
+                                    >
+                                        <Crown size={14} /> Upgrade to Premium
+                                    </button>
+                                )}
+                            </p>
+                        </div>
+                    )}
+
+                    {isPremium && (
+                        <div className="premium-badge-inline">
+                            <Crown size={16} />
+                            <span>Premium - Unlimited Commands</span>
+                        </div>
+                    )}
 
                     {inputMode === 'voice' ? (
                         <>
@@ -457,7 +322,7 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
                                     value={manualInput}
                                     onChange={(e) => setManualInput(e.target.value)}
                                     onKeyPress={handleKeyPress}
-                                    placeholder="Type your command here...&#10;&#10;Examples:&#10;• My task is to complete the report with high priority deadline tomorrow&#10;• Today I spent 100 rupees for food&#10;• I received 5000 rupees as salary&#10;• I feel great today, had a wonderful meeting&#10;• Set budget of 10000 rupees for groceries"
+                                    placeholder="Just type naturally!&#10;&#10;Examples:&#10;• I need to finish the report by tomorrow&#10;• Spent 500 on lunch today&#10;• Got 50000 salary&#10;• Feeling great today, had an amazing meeting&#10;• Set 10000 budget for food&#10;• Planning a trip to Goa next month"
                                     rows={6}
                                 />
                             </div>
@@ -486,13 +351,14 @@ const VoiceCommand: React.FC<VoiceCommandProps> = ({ isOpen, onClose }) => {
                     )}
 
                     <div className="voice-examples">
-                        <h4>Supported commands:</h4>
+                        <h4>✨ Just speak naturally! Examples:</h4>
                         <ul>
-                            <li>📋 Tasks - "My task is to [description] with [priority] deadline [date]"</li>
-                            <li>💰 Expenses - "Today I spent [amount] rupees for [category]"</li>
-                            <li>💵 Income - "I received [amount] rupees as [source]"</li>
-                            <li>📔 Diary - "I feel [mood] today, [your thoughts]"</li>
-                            <li>📊 Budget - "Set budget of [amount] rupees for [category]"</li>
+                            <li>📋 Tasks - "I need to finish the report by tomorrow" or "Remind me to call mom"</li>
+                            <li>💰 Expenses - "Spent 500 on lunch" or "Paid 2000 for groceries"</li>
+                            <li>💵 Income - "Got 50000 salary today" or "Received 5000 from freelance project"</li>
+                            <li>📔 Diary - "Feeling great today, had an amazing meeting" or "Today was difficult"</li>
+                            <li>📊 Budget - "Set 10000 budget for food" or "Limit 5000 for entertainment"</li>
+                            <li>🎯 Plans - "Planning a trip to Goa next month" or "Start gym from Monday"</li>
                         </ul>
                     </div>
                 </div>

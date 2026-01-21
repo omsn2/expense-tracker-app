@@ -1,31 +1,45 @@
-/* Backdrop - Transparent, no blur */
+/* Backdrop - Light and transparent to show background */
 .more-backdrop {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: transparent;
+    background: rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     z-index: 999;
+    animation: fadeIn 0.2s ease-out;
 }
 
-/* Speed Dial - Vertical Stack */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Speed Dial - Compact Grid Layout */
 .more-speed-dial {
     position: fixed;
-    bottom: 90px;
-    /* Just above bottom nav */
+    top: 20px;
     right: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
     z-index: 1000;
 }
 
-/* Speed Dial Item */
+/* Speed Dial Item - Vertical layout with icon on top */
 .speed-dial-item {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 8px;
     padding: 0;
     background: transparent;
     border: none;
@@ -37,12 +51,12 @@
 @keyframes slideInRight {
     from {
         opacity: 0;
-        transform: translateX(60px);
+        transform: translateX(60px) scale(0.8);
     }
 
     to {
         opacity: 1;
-        transform: translateX(0);
+        transform: translateX(0) scale(1);
     }
 }
 
@@ -55,7 +69,7 @@
     cursor: not-allowed;
 }
 
-/* Icon Circle */
+/* Icon Circle - Slightly smaller for compact design */
 .speed-dial-icon {
     width: 56px;
     height: 56px;
@@ -92,38 +106,50 @@
     box-shadow: 0 2px 8px rgba(245, 158, 11, 0.5);
 }
 
-/* Label - Next to icon */
+/* Label - Below icon, compact style */
 .speed-dial-label {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-primary);
     background: var(--bg-elevated);
-    padding: 8px 16px;
-    border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    padding: 4px 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     white-space: nowrap;
+    text-align: center;
 }
 
 .speed-dial-item.disabled .speed-dial-label {
     color: var(--text-tertiary);
 }
 
-/* Responsive - Center on small screens */
+/* Responsive - Keep top-right on small screens, adjust grid */
 @media (max-width: 480px) {
     .more-speed-dial {
-        right: 50%;
-        transform: translateX(50%);
+        top: 16px;
+        right: 16px;
+        gap: 12px;
+    }
+
+    .speed-dial-icon {
+        width: 52px;
+        height: 52px;
+    }
+
+    .speed-dial-label {
+        font-size: 0.7rem;
+        padding: 3px 10px;
     }
 
     @keyframes slideInRight {
         from {
             opacity: 0;
-            transform: translateX(50%) translateY(20px);
+            transform: translateX(60px) translateY(-20px) scale(0.8);
         }
 
         to {
             opacity: 1;
-            transform: translateX(50%) translateY(0);
+            transform: translateX(0) translateY(0) scale(1);
         }
     }
 }

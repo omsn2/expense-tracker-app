@@ -9,7 +9,7 @@
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    z-index: var(--z-modal);
+    z-index: var(--z-modal-backdrop);
     animation: fadeIn var(--transition-base);
     padding: 0;
 }
@@ -26,16 +26,20 @@
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     width: 100%;
     max-width: 600px;
-    max-height: 90vh;
-    overflow-y: auto;
+    max-height: 90dvh;
+    overflow-y: hidden;
     box-shadow: var(--shadow-xl);
     animation: slideUp var(--transition-slow);
+    display: flex;
+    flex-direction: column;
 }
 
 @media (min-width: 768px) {
     .modal-content {
-        border-radius: var(--radius-2xl);
-        max-height: 85vh;
+        border-radius: 24px;
+        max-height: 90vh;
+        width: 100%;
+        max-width: 600px;
     }
 }
 
@@ -75,6 +79,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-lg);
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    padding-bottom: env(safe-area-inset-bottom);
 }
 
 .type-selector {
@@ -259,9 +267,13 @@
 .modal-actions {
     display: flex;
     gap: var(--spacing-md);
-    margin-top: var(--spacing-lg);
+    margin-top: auto;
     padding-top: var(--spacing-lg);
     border-top: 1px solid var(--border-color);
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-elevated);
+    z-index: 10;
 }
 
 .modal-actions .btn {

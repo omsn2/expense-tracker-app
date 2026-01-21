@@ -1,124 +1,280 @@
-# 💰 Expense Tracker - Next-Gen Mobile PWA
+# FinFlow - AI-Powered Life Manager 🌊✨
 
-A modern, feature-rich expense tracking application built for mobile devices with offline-first capabilities. Track your finances effortlessly with a beautiful, intuitive interface.
+![FinFlow Logo](./finflow_app_logo.png)
 
-## ✨ Features
+**FinFlow** is an intelligent personal finance, task management, and life planning application powered by AI. It understands natural language commands and helps you manage your expenses, tasks, diary entries, budgets, and plans effortlessly.
 
-### Core Functionality
-- **📊 Transaction Management**: Add, edit, and delete income & expenses
-- **🏷️ Smart Categories**: Pre-loaded categories with custom category support
-- **💵 Multi-Currency**: Support for USD, EUR, GBP, JPY, INR, and more
-- **🔄 Recurring Transactions**: Set up daily, weekly, monthly, or yearly recurring transactions
-- **📸 Receipt Capture**: Take photos of receipts with automatic compression
-- **🏷️ Tags**: Organize transactions with custom tags
-- **🔍 Search & Filter**: Quickly find transactions by description, category, or tags
+## 🎯 Key Features
 
-### Budget & Analytics
-- **📈 Budget Tracking**: Set budgets per category with customizable alert thresholds
-- **⚠️ Smart Alerts**: Get notified when approaching or exceeding budget limits
-- **📊 Visual Analytics**: Beautiful charts showing spending patterns
-  - Monthly trend line charts
-  - Category breakdown doughnut charts
-  - Top spending categories with progress bars
-- **📅 Period Selection**: View data by week, month, or year
+### 🤖 AI-Powered Voice & Text Commands
+- **Natural Language Understanding**: Just speak or type naturally - no need to follow strict patterns
+- **Context-Aware Parsing**: Intelligently understands what you mean based on context
+- **Multi-Entity Extraction**: Automatically extracts amounts, categories, dates, priorities, and moods
+- **Fuzzy Matching**: Recognizes categories even with typos or variations
 
-### Data Management
-- **💾 Offline-First**: Full functionality without internet connection
-- **📥 Export Data**: Download your data as CSV or JSON
-- **🔄 Data Sync**: All data stored locally in IndexedDB
-- **🗑️ Data Control**: Clear all data when needed
+### 💰 Financial Management
+- Track expenses and income with automatic category detection
+- Set and monitor budgets with smart alerts
+- Multi-account support (Cash, Bank, Credit Card, etc.)
+- Offline-first with IndexedDB storage
 
-### User Experience
-- **🎨 Modern Design**: Next-gen UI with vibrant colors and smooth animations
-- **🌓 Dark/Light Theme**: Auto-detect system preference or manual toggle
-- **📱 Mobile-Optimized**: Designed specifically for phone devices
-- **⚡ PWA Support**: Install as a native app on your device
-- **🔔 Notifications**: Budget alerts and reminders (with permission)
-- **✨ Glassmorphism**: Beautiful glass-effect cards and components
-- **🎭 Micro-animations**: Smooth transitions and hover effects
+### ✅ Task Management
+- Create tasks with natural language (e.g., "I need to finish the report by tomorrow")
+- Automatic priority and deadline detection
+- Categorize tasks (work, personal, health, etc.)
+- Track task status and completion
 
-## 🛠️ Tech Stack
+### 📔 Personal Diary
+- Record your thoughts and feelings
+- Automatic mood detection from your writing
+- Date-based organization
+- Tag and search entries
 
-### Frontend
-- **React 18** with TypeScript
-- **Vite** for blazing-fast development
-- **Vanilla CSS** with CSS Variables for theming
+### 🎯 Life Planning
+- Plan trips, events, projects, and goals
+- Budget tracking for plans
+- Checklist and itinerary management
+- Holiday/leave tracking
 
-### Data & Storage
-- **Dexie.js** - IndexedDB wrapper for offline storage
-- **dexie-react-hooks** - Live queries for real-time updates
+## 🚀 Quick Start
 
-### Visualization
-- **Chart.js** - Beautiful, responsive charts
-- **react-chartjs-2** - React wrapper for Chart.js
+### Prerequisites
+- Node.js (v16 or higher)
+- npm or yarn
+- Android Studio (for Android builds)
 
-### UI Components
-- **Lucide React** - Modern icon library
-- **date-fns** - Lightweight date manipulation
+### Installation
 
-### PWA
-- **vite-plugin-pwa** - Service worker and manifest generation
-- **Workbox** - Advanced caching strategies
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd expense-tracker-app
+   ```
 
-## 🚀 Getting Started
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-```bash
-npm install
-npm run dev
+3. **Run in development mode**
+   ```bash
+   npm run dev
+   ```
+
+4. **Build for production**
+   ```bash
+   npm run build
+   ```
+
+5. **Build Android APK**
+   ```bash
+   # Build the web app
+   npm run build
+   
+   # Sync with Capacitor
+   npx cap sync android
+   
+   # Open in Android Studio
+   npx cap open android
+   
+   # Build APK in Android Studio: Build > Build Bundle(s) / APK(s) > Build APK(s)
+   ```
+
+## 💬 Using AI Commands
+
+### Voice Commands
+1. Click the "More" tab in the bottom navigation
+2. Select "Voice Command"
+3. Click "Start Listening" and speak naturally
+
+### Text Commands
+1. Click the "More" tab
+2. Select "Voice Command"
+3. Switch to "Text" mode
+4. Type your command naturally
+
+### Example Commands
+
+#### 📋 Tasks
+- "I need to finish the report by tomorrow"
+- "Remind me to call mom"
+- "Complete the project with high priority"
+- "Task is to buy groceries today"
+
+#### 💰 Expenses
+- "Spent 500 on lunch"
+- "Paid 2000 for groceries"
+- "Bought a shirt for 1500 rupees"
+- "Taxi cost 300"
+
+#### 💵 Income
+- "Got 50000 salary today"
+- "Received 5000 from freelance project"
+- "Earned 2000 from investment"
+
+#### 📔 Diary
+- "Feeling great today, had an amazing meeting"
+- "Today was difficult but I managed"
+- "I feel happy about the new project"
+
+#### 📊 Budget
+- "Set 10000 budget for food"
+- "Limit 5000 for entertainment this month"
+- "Budget 3000 for transport"
+
+#### 🎯 Plans
+- "Planning a trip to Goa next month"
+- "Start gym from Monday"
+- "Project deadline in 2 weeks"
+
+## 🧠 How the AI Works
+
+### Natural Language Processing
+The app uses an intelligent NLP parser that:
+
+1. **Detects Command Type**: Analyzes keywords and context to determine if you're adding a task, expense, income, diary entry, budget, or plan
+
+2. **Extracts Entities**:
+   - **Amounts**: Recognizes numbers with various currency formats (₹500, 500 rupees, $100, etc.)
+   - **Categories**: Fuzzy matches to predefined categories (food, transport, entertainment, etc.)
+   - **Dates**: Understands natural language dates (today, tomorrow, next week, Monday, in 3 days, etc.)
+   - **Priority**: Detects urgency keywords (urgent, important, low priority, etc.)
+   - **Mood**: Identifies emotional keywords (great, happy, sad, terrible, etc.)
+
+3. **Context-Aware**: Uses negative keywords to avoid misclassification (e.g., won't confuse "I feel great about spending" with a diary entry)
+
+4. **Confidence Scoring**: Assigns confidence scores to ensure accurate command execution
+
+### Supported Patterns
+
+The AI understands various ways to express the same command:
+
+**Expenses:**
+- "Spent 500 on lunch"
+- "Paid 500 for lunch"
+- "Bought lunch for 500"
+- "Lunch cost 500 rupees"
+
+**Tasks:**
+- "I need to finish the report"
+- "Task is to finish the report"
+- "Must complete the report"
+- "Remind me to finish the report"
+
+## 🎨 Branding
+
+### App Name: FinFlow
+The name "FinFlow" represents:
+- **Fin**: Finance and financial management
+- **Flow**: The smooth flow of money, tasks, and life planning
+
+### Logo
+The logo features:
+- Circular gradient from purple (#8b5cf6) to teal (#14b8a6)
+- Abstract flowing lines representing money flow and life management
+- Modern, clean, and professional design
+
+### Color Scheme
+- **Primary**: Purple (#8b5cf6) - Represents creativity and wisdom
+- **Secondary**: Teal (#14b8a6) - Represents growth and prosperity
+- **Accent**: Various vibrant colors for categories
+
+## 📱 Technology Stack
+
+- **Frontend**: React 19 + TypeScript
+- **UI Framework**: Custom CSS with modern design patterns
+- **Database**: Dexie.js (IndexedDB wrapper) for offline storage
+- **Mobile**: Capacitor for native Android/iOS builds
+- **Charts**: Chart.js & Recharts for analytics
+- **Icons**: Lucide React
+- **Build Tool**: Vite
+
+## 🏗️ Project Structure
+
+```
+expense-tracker-app/
+├── src/
+│   ├── components/         # Reusable UI components
+│   │   ├── VoiceCommand.tsx   # AI voice/text command interface
+│   │   ├── TransactionModal.tsx
+│   │   ├── Analytics.tsx
+│   │   └── ...
+│   ├── pages/             # Main app pages
+│   │   ├── Home.tsx
+│   │   ├── Tasks.tsx
+│   │   ├── Plans.tsx
+│   │   ├── Diary.tsx
+│   │   └── ...
+│   ├── context/           # React context for state management
+│   ├── db/                # Database schema and initialization
+│   ├── utils/             # Utility functions
+│   │   └── nlpParser.ts   # AI NLP parser
+│   └── ...
+├── android/               # Android native project
+├── public/                # Static assets
+└── ...
 ```
 
-Open `http://localhost:5173` in your browser.
+## 🔒 Privacy & Data
 
-## 📱 Installing as PWA
+- **100% Offline**: All data is stored locally on your device using IndexedDB
+- **No Cloud Sync**: Your data never leaves your device
+- **No Analytics**: No tracking or analytics
+- **Open Source**: Fully transparent codebase
 
-### On Mobile
-1. Open the app in your mobile browser
-2. Tap share/menu button
-3. Select "Add to Home Screen"
+## 🛠️ Development
 
-### On Desktop
-1. Open in Chrome/Edge
-2. Click install icon in address bar
-3. Click "Install"
+### Available Scripts
 
-## 🎯 Usage Guide
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run preview` - Preview production build
+- `npm run lint` - Run ESLint
 
-### Adding a Transaction
-1. Tap the **+** button
-2. Select type (Expense/Income)
-3. Choose category
-4. Enter amount and details
-5. Tap "Add"
+### Building for Android
 
-### Setting a Budget
-1. Go to **Budgets** tab
-2. Tap "Add Budget"
-3. Configure and save
+1. Ensure Android Studio is installed
+2. Build the web app: `npm run build`
+3. Sync with Capacitor: `npx cap sync android`
+4. Open in Android Studio: `npx cap open android`
+5. Build APK: Build > Build Bundle(s) / APK(s) > Build APK(s)
 
-### Viewing Analytics
-Go to **Analytics** tab to view charts and trends
+## 📝 Changelog
 
-### Exporting Data
-Settings → Data Management → Export CSV/JSON
+### Version 2.0.0 - AI-Powered Update
+
+#### 🎉 New Features
+- **AI-Powered Command Processing**: Natural language understanding for voice and text commands
+- **Context-Aware Parsing**: Intelligent detection of command intent
+- **Enhanced Entity Extraction**: Automatic detection of amounts, categories, dates, priorities, and moods
+- **Plan Management**: New feature to create and manage life plans
+- **Rebranding**: New name "FinFlow" with modern logo
+
+#### 🔧 Improvements
+- Better category matching with fuzzy logic
+- Improved date parsing (natural language dates)
+- Enhanced success messages with detected entities
+- Updated UI with AI indicators
+
+#### 🐛 Bug Fixes
+- Fixed Gradle build issues with Capacitor
+- Resolved missing cordova.variables.gradle file
+- Fixed TypeScript compilation errors
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+## 🙏 Acknowledgments
+
+- Icons by [Lucide](https://lucide.dev/)
+- Fonts by [Google Fonts](https://fonts.google.com/)
+- Built with [React](https://react.dev/), [Vite](https://vitejs.dev/), and [Capacitor](https://capacitorjs.com/)
 
 ---
 
-**Built with ❤️ for modern mobile experiences**
-
-## 🤖 Building Android App
-
-This app is configured with **Capacitor** to run as a native Android application.
-
-### Quick Build
-```bash
-# 1. Build web assets
-npm run build
-
-# 2. Sync with Android project
-npx cap sync android
-
-# 3. Open in Android Studio to build APK
-npx cap open android
-```
-
-See `QUICK_START_APK.md` or `MOBILE_BUILD_GUIDE.md` for detailed instructions.
+**Made with ❤️ for better financial and life management**

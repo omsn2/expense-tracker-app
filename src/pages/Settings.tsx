@@ -79,6 +79,9 @@ const Settings: React.FC = () => {
                 const { db } = await import('../db/database');
                 await db.transactions.clear();
                 await db.budgets.clear();
+                await db.tasks.clear();
+                await db.plans.clear();
+                await db.diary.clear();
                 await db.categories.where('isDefault').equals(0).delete();
                 alert('All data has been cleared successfully.');
             }

@@ -1,0 +1,165 @@
+/* Add Modal - Semi-Circular Pattern */
+.add-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 999;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.add-modal {
+    position: fixed;
+    bottom: 80px;
+    /* Above bottom nav */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* Semi-circular container */
+.add-modal-options {
+    position: relative;
+    width: 280px;
+    height: 140px;
+}
+
+/* Individual option buttons in semi-circle */
+.add-option-btn {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
+}
+
+.add-option-btn:hover {
+    transform: scale(1.15);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+}
+
+.add-option-btn:active {
+    transform: scale(0.95);
+}
+
+/* Position each button in semi-circle */
+.add-option-btn:nth-child(1) {
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(135deg, #10b981, #059669);
+    animation-delay: 0.1s;
+}
+
+.add-option-btn:nth-child(2) {
+    bottom: 70px;
+    left: 30px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    animation-delay: 0.15s;
+}
+
+.add-option-btn:nth-child(3) {
+    bottom: 70px;
+    right: 30px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    animation-delay: 0.2s;
+}
+
+.add-option-btn:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    animation-delay: 0.25s;
+}
+
+.add-option-icon {
+    color: white;
+    margin-bottom: 2px;
+}
+
+.add-option-label {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.add-option-btn:hover .add-option-label {
+    opacity: 1;
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0) translateY(20px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+    .add-modal-options {
+        width: 300px;
+        /* Wider for better arc */
+        height: 150px;
+    }
+
+    .add-option-btn {
+        width: 56px;
+        height: 56px;
+    }
+
+    /* Reposition for mobile arc */
+    .add-option-btn:nth-child(1) {
+        bottom: 10px;
+        left: 10px;
+    }
+
+    .add-option-btn:nth-child(2) {
+        bottom: 80px;
+        left: 40px;
+    }
+
+    .add-option-btn:nth-child(3) {
+        bottom: 80px;
+        right: 40px;
+    }
+
+    .add-option-btn:nth-child(4) {
+        bottom: 10px;
+        right: 10px;
+    }
+}

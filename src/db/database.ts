@@ -100,7 +100,7 @@ export interface Plan {
     id?: number;
     title: string;
     description: string;
-    type: 'trip' | 'event' | 'goal' | 'project';
+    type: 'trip' | 'event' | 'goal' | 'project' | 'budget';
     destination?: string;
     startDate: Date;
     endDate: Date;

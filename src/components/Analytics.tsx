@@ -1,12 +1,46 @@
-import { useMemo } from 'react';
-import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { useState, useMemo } from 'react';
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend, Sector } from 'recharts';
 import { useApp } from '../context/AppContext';
 import { TrendingUp, TrendingDown, DollarSign, PieChart as PieChartIcon } from 'lucide-react';
 import { formatCurrency } from '../utils/helpers';
 import './Analytics.css';
 
+const renderActiveShape = (props: any) => {
+    const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, payload, percent } = props;
+
+    return (
+        <g>
+            <text x={cx} y={cy} dy={-10} textAnchor="middle" fill={fill} fontWeight="bold">
+                {payload.name}
+            </text>
+            <text x={cx} y={cy} dy={15} textAnchor="middle" fill="#999">
+                {`${(percent * 100).toFixed(1)}%`}
+            </text>
+            <Sector
+                cx={cx}
+                cy={cy}
+                innerRadius={innerRadius}
+                outerRadius={outerRadius + 8}
+                startAngle={startAngle}
+                endAngle={endAngle}
+                fill={fill}
+            />
+            <Sector
+                cx={cx}
+                cy={cy}
+                startAngle={startAngle}
+                endAngle={endAngle}
+                innerRadius={outerRadius + 8}
+                outerRadius={outerRadius + 12}
+                fill={fill}
+            />
+        </g>
+    );
+};
+
 const Analytics: React.FC = () => {
     const { transactions, categories, budgets, settings } = useApp();
+    const [activeIndex, setActiveIndex] = useState(0);
 
     // Calculate analytics data
     const analyticsData = useMemo(() => {
@@ -129,20 +163,26 @@ const Analytics: React.FC = () => {
                         <ResponsiveContainer width="100%" height={300}>
                             <PieChart>
                                 <Pie
-                                    data={analyticsData.categoryData}
-                                    cx="50%"
-                                    cy="50%"
-                                    labelLine={false}
-                                    label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}
-                                    outerRadius={80}
-                                    fill="#8884d8"
-                                    dataKey="value"
+                                    {...{
+                                        activeIndex,
+                                        activeShape: renderActiveShape,
+                                        data: analyticsData.categoryData,
+                                        cx: "50%",
+                                        cy: "50%",
+                                        innerRadius: 60,
+                                        outerRadius: 80,
+                                        fill: "#8884d8",
+                                        dataKey: "value",
+                                        onMouseEnter: (_: any, index: number) => setActiveIndex(index),
+                                        onClick: (_: any, index: number) => setActiveIndex(index),
+                                    } as any}
                                 >
-                                    {analyticsData.categoryData.map((_entry, index) => (
+                                    {analyticsData.categoryData.map((_entry: any, index: number) => (
                                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                     ))}
                                 </Pie>
-                                <Tooltip formatter={(value) => formatCurrency(Number(value), settings?.currency || 'USD')} />
+                                <Tooltip formatter={(value, name) => [formatCurrency(Number(value), settings?.currency || 'USD'), name]} />
+                                <Legend layout="vertical" verticalAlign="middle" align="right" wrapperStyle={{ fontSize: '12px' }} />
                             </PieChart>
                         </ResponsiveContainer>
                     </div>
@@ -156,12 +196,15 @@ const Analytics: React.FC = () => {
                     </h3>
                     <ResponsiveContainer width="100%" height={300}>
                         <BarChart data={analyticsData.comparisonData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                             <XAxis dataKey="name" stroke="#6b7280" />
                             <YAxis stroke="#6b7280" />
-                            <Tooltip formatter={(value) => formatCurrency(Number(value), settings?.currency || 'USD')} />
+                            <Tooltip
+                                formatter={(value) => formatCurrency(Number(value), settings?.currency || 'USD')}
+                                cursor={false}
+                                contentStyle={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-color)', borderRadius: '8px' }}
+                            />
                             <Bar dataKey="amount" fill="#8884d8" radius={[8, 8, 0, 0]}>
-                                {analyticsData.comparisonData.map((entry, index) => (
+                                {analyticsData.comparisonData.map((entry: any, index: number) => (
                                     <Cell key={`cell-${index}`} fill={entry.fill} />
                                 ))}
                             </Bar>
@@ -175,7 +218,7 @@ const Analytics: React.FC = () => {
                 <div className="budget-progress-section">
                     <h3 className="section-title">Budget Progress</h3>
                     <div className="budget-list">
-                        {analyticsData.budgetProgress.map((budget, index) => (
+                        {analyticsData.budgetProgress.map((budget: any, index: number) => (
                             <div key={index} className="budget-item">
                                 <div className="budget-header">
                                     <span className="budget-category">{budget.category}</span>

@@ -60,10 +60,10 @@
     color: white;
 }
 
-.summary-card.balance.negative .summary-icon {
+/* .summary-card.balance.negative .summary-icon {
     background: linear-gradient(135deg, #f59e0b, #d97706);
     color: white;
-}
+} */
 
 .summary-content {
     display: flex;
@@ -99,6 +99,21 @@
     box-shadow: var(--shadow-sm);
 }
 
+/* Remove focus outlines from chart interactions */
+.chart-card svg {
+    outline: none !important;
+}
+
+.chart-card svg * {
+    outline: none !important;
+}
+
+.chart-card path,
+.chart-card rect,
+.chart-card g {
+    outline: none !important;
+}
+
 .chart-title {
     display: flex;
     align-items: center;
@@ -107,6 +122,105 @@
     font-size: 1rem;
     font-weight: 600;
     color: var(--text-primary);
+}
+
+/* Recharts Tooltip Styling */
+.recharts-tooltip-wrapper {
+    outline: none !important;
+}
+
+.recharts-default-tooltip {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--radius-md) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+.recharts-tooltip-label {
+    color: var(--text-primary) !important;
+}
+
+.recharts-tooltip-item {
+    color: var(--text-secondary) !important;
+}
+
+/* Remove white background on bar/chart interactions */
+.recharts-bar,
+.recharts-sector,
+.recharts-rectangle {
+    outline: none !important;
+}
+
+.recharts-bar-rectangle:focus,
+.recharts-sector:focus {
+    outline: none !important;
+}
+
+/* Prevent white flash on click */
+.recharts-surface {
+    background: transparent !important;
+}
+
+.recharts-wrapper {
+    background: transparent !important;
+}
+
+/* Remove white box on bar click */
+.recharts-active-shape,
+.recharts-cursor {
+    display: none !important;
+}
+
+.recharts-layer.recharts-bar-rectangle {
+    cursor: pointer;
+}
+
+/* Hide the white background layer */
+.recharts-layer:has(.recharts-cursor) {
+    display: none !important;
+}
+
+.recharts-cartesian-grid-bg {
+    fill: transparent !important;
+}
+
+/* Ensure no white backgrounds appear */
+rect[fill="#fff"],
+rect[fill="white"],
+rect[fill="#ffffff"],
+rect[fill="#f5f5f5"],
+rect[fill="#e5e5e5"],
+rect[fill="#eeeeee"],
+rect[fill="rgb(255, 255, 255)"],
+rect[fill="rgba(255, 255, 255, 0.8)"] {
+    fill: transparent !important;
+    opacity: 0 !important;
+    display: none !important;
+}
+
+/* Remove any background layers */
+.recharts-bar-background-rectangle,
+.recharts-reference-area-rect {
+    display: none !important;
+}
+
+/* Force all chart backgrounds to be transparent */
+.chart-card svg,
+.chart-card .recharts-wrapper svg,
+.chart-card .recharts-surface {
+    background: transparent !important;
+}
+
+/* Remove hover/active backgrounds */
+.recharts-bar:hover rect,
+.recharts-bar:active rect,
+.recharts-bar:focus rect {
+    filter: brightness(1.1) !important;
+}
+
+/* Hide any overlay rectangles */
+.recharts-layer rect[width][height]:not([fill="#10b981"]):not([fill="#ef4444"]) {
+    display: none !important;
 }
 
 /* Budget Progress */

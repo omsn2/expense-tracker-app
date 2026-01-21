@@ -7,7 +7,8 @@ import {
     Search,
     Edit2,
     Trash2,
-    MoreVertical
+    MoreVertical,
+    PlusCircle
 } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import {
@@ -23,9 +24,11 @@ import './Home.css';
 
 interface HomeProps {
     onEditTransaction: (id: number) => void;
+    onAddIncome: () => void;
+    onAddExpense: () => void;
 }
 
-const Home: React.FC<HomeProps> = ({ onEditTransaction }) => {
+const Home: React.FC<HomeProps> = ({ onEditTransaction, onAddIncome, onAddExpense }) => {
     const { transactions, categories, settings, deleteTransaction } = useApp();
     const [searchQuery, setSearchQuery] = useState('');
     const [filterType, setFilterType] = useState<'all' | 'expense' | 'income'>('all');
@@ -88,9 +91,12 @@ const Home: React.FC<HomeProps> = ({ onEditTransaction }) => {
     return (
         <div className="home-container">
             <header className="home-header">
-                <div>
-                    <h1 className="gradient-text">Expense Tracker</h1>
-                    <p className="text-secondary">Track your finances effortlessly</p>
+                <div className="header-brand">
+                    <img src="/logo.png" alt="FinFlow Logo" className="app-logo" style={{ width: '48px', height: '48px', objectFit: 'cover', transform: 'translateY(-5px)' }} />
+                    <div>
+                        <h1 className="gradient-text">FinFlow</h1>
+                        <p className="text-secondary">Track your finances effortlessly</p>
+                    </div>
                 </div>
             </header>
 
@@ -98,7 +104,7 @@ const Home: React.FC<HomeProps> = ({ onEditTransaction }) => {
                 {(['week', 'month', 'year'] as const).map((p) => (
                     <button
                         key={p}
-                        className={`period - btn ${period === p ? 'active' : ''} `}
+                        className={`period-btn ${period === p ? 'active' : ''}`}
                         onClick={() => setPeriod(p)}
                     >
                         {p.charAt(0).toUpperCase() + p.slice(1)}
@@ -117,22 +123,28 @@ const Home: React.FC<HomeProps> = ({ onEditTransaction }) => {
                     </div>
                 </div>
 
-                <div className="stat-card income">
+                <div className="stat-card income" onClick={onAddIncome} style={{ cursor: 'pointer' }}>
                     <div className="stat-icon">
                         <TrendingUp size={24} />
                     </div>
                     <div className="stat-content">
-                        <p className="stat-label">Income</p>
+                        <div className="flex justify-between items-center">
+                            <p className="stat-label">Income</p>
+                            <PlusCircle size={24} className="text-white opacity-75" />
+                        </div>
                         <h3 className="stat-value">{formatCurrency(totalIncome, settings?.currency)}</h3>
                     </div>
                 </div>
 
-                <div className="stat-card expense">
+                <div className="stat-card expense" onClick={onAddExpense} style={{ cursor: 'pointer' }}>
                     <div className="stat-icon">
                         <TrendingDown size={24} />
                     </div>
                     <div className="stat-content">
-                        <p className="stat-label">Expenses</p>
+                        <div className="flex justify-between items-center">
+                            <p className="stat-label">Expenses</p>
+                            <PlusCircle size={24} className="text-white opacity-75" />
+                        </div>
                         <h3 className="stat-value">{formatCurrency(totalExpense, settings?.currency)}</h3>
                     </div>
                 </div>
@@ -191,7 +203,7 @@ const Home: React.FC<HomeProps> = ({ onEditTransaction }) => {
                                     </div>
                                     <div className="transaction-details">
                                         <div className="transaction-main">
-                                            <h4>{transaction.category}</h4>
+                                            <h4>{transaction.category || category?.name || 'Uncategorized'}</h4>
                                             <p className={`transaction - amount ${transaction.type} `}>
                                                 {transaction.type === 'expense' ? '-' : '+'}
                                                 {formatCurrency(transaction.amount, transaction.currency)}

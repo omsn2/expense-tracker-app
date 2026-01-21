@@ -188,6 +188,19 @@ export const generateId = (): string => {
     return Date.now().toString(36) + Math.random().toString(36).substr(2);
 };
 
+export const calculateWorkingDays = (startDate: Date, endDate: Date): number => {
+    let count = 0;
+    const curDate = new Date(startDate.getTime());
+    while (curDate <= endDate) {
+        const dayOfWeek = curDate.getDay();
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Exclude Sunday (0) and Saturday (6)
+            count++;
+        }
+        curDate.setDate(curDate.getDate() + 1);
+    }
+    return count;
+};
+
 export const debounce = <T extends (...args: any[]) => any>(
     func: T,
     wait: number
